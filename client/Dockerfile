@@ -8,12 +8,12 @@ WORKDIR /app
 # Copy shared package first
 COPY shared ./shared
 WORKDIR /app/shared
-RUN npm install && npm run build
+RUN --mount=type=cache,target=/root/.npm npm install && npm run build
 
 # Install client dependencies
 WORKDIR /app/client
 COPY client/package.json client/package-lock.json* ./
-RUN npm ci --legacy-peer-deps
+RUN --mount=type=cache,target=/root/.npm npm ci --legacy-peer-deps
 
 # Rebuild the source code only when needed
 FROM base AS builder
@@ -37,7 +37,7 @@ ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
 ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
 
 WORKDIR /app/client
-RUN npm run build
+RUN --mount=type=cache,target=/root/.npm --mount=type=cache,target=/app/client/.next/cache npm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner

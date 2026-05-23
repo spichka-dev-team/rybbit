@@ -7,12 +7,12 @@ WORKDIR /app
 # Copy and build shared package first
 COPY shared ./shared
 WORKDIR /app/shared
-RUN npm install && npm run build
+RUN --mount=type=cache,target=/root/.npm npm install && npm run build
 
 # Install server dependencies
 WORKDIR /app/server
 COPY server/package*.json ./
-RUN npm ci --legacy-peer-deps
+RUN --mount=type=cache,target=/root/.npm npm ci --legacy-peer-deps
 
 # Copy server source code
 COPY server/ .
